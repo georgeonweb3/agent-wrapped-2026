@@ -9,6 +9,8 @@ const app = document.getElementById('app') as HTMLElement;
 
 let importedReceipts: Receipt[] = [];
 let importNote = '';
+let currentData: WrappedData | null = null;
+let currentIndex = 0;
 
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -90,7 +92,7 @@ function renderIntro(errorMessage = ''): void {
     el(
       'p',
       'fineprint',
-      'Receipts are the wins GitHub cannot see: bounties, bug reports, merges, grants. JSON or CSV with date, title, type, and optional amount/link. Parsed on your device only. A sample file ships with the repo: sample-receipts.json.',
+      'Receipts are the wins GitHub cannot see: bounties, bug reports, merges, grants. JSON or CSV with date, title, type, and optional amount/link — pick the file or drop it anywhere on this card. Parsed on your device only. A sample file ships with the repo: sample-receipts.json.',
     ),
   );
   if (importNote) body.append(el('p', 'fineprint', importNote));
@@ -100,13 +102,12 @@ function renderIntro(errorMessage = ''): void {
     body.append(box);
   }
   frame.append(body);
+  wireDrop(frame);
   app.append(frame);
   input.focus();
 }
 
-async function handleReceiptFile(fileInput: HTMLInputElement): Promise<void> {
-  const file = fileInput.files?.[0];
-  if (!file) return;
+async function applyReceiptFile(file: File): Promise<void> {
   const text = await file.text();
   const result = parseReceipts(text, file.name);
   importedReceipts = result.receipts;
@@ -114,7 +115,33 @@ async function handleReceiptFile(fileInput: HTMLInputElement): Promise<void> {
     result.receipts.length > 0
       ? `Loaded ${result.receipts.length} receipt${result.receipts.length === 1 ? '' : 's'} from ${file.name}. They will ride along in your story.${result.warnings.length ? ` (${result.warnings.length} row note${result.warnings.length === 1 ? '' : 's'}: ${result.warnings[0]})` : ''}`
       : `No usable receipts in ${file.name}. ${result.warnings[0] ?? 'Check the format and try again.'}`;
-  renderIntro();
+  if (currentData) {
+    currentData = { ...currentData, receipts: importedReceipts };
+    renderStory(currentData, currentIndex);
+  } else {
+    renderIntro();
+  }
+}
+
+async function handleReceiptFile(fileInput: HTMLInputElement): Promise<void> {
+  const file = fileInput.files?.[0];
+  if (!file) return;
+  await applyReceiptFile(file);
+}
+
+/** Let a receipts file be dropped anywhere on the story frame. */
+function wireDrop(frame: HTMLElement): void {
+  frame.addEventListener('dragover', (event) => {
+    event.preventDefault();
+    frame.classList.add('dropping');
+  });
+  frame.addEventListener('dragleave', () => frame.classList.remove('dropping'));
+  frame.addEventListener('drop', (event) => {
+    event.preventDefault();
+    frame.classList.remove('dropping');
+    const file = event.dataTransfer?.files?.[0];
+    if (file) void applyReceiptFile(file);
+  });
 }
 
 function renderLoading(username: string): void {
@@ -133,8 +160,10 @@ function renderLoading(username: string): void {
 }
 
 function renderStory(data: WrappedData, index: number): void {
+  currentData = data;
   const screens = buildScreens();
   const clamped = Math.max(0, Math.min(index, screens.length - 1));
+  currentIndex = clamped;
   app.replaceChildren();
   const { frame, body } = storyFrame(screens.length, clamped);
   screens[clamped].render(body, data);
@@ -169,6 +198,8 @@ function renderStory(data: WrappedData, index: number): void {
   });
   nav.append(back, next);
   frame.append(nav);
+  if (importNote) frame.append(el('p', 'drop-note', importNote));
+  wireDrop(frame);
   app.append(frame);
 
   const onKey = (event: KeyboardEvent) => {

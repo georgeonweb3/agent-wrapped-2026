@@ -374,6 +374,179 @@ button {
   margin-bottom: 14px;
 }
 
+/* ---------- heatmap (screen 3) ---------- */
+
+.heatmap {
+  display: flex;
+  gap: 2px;
+  margin: 8px 0 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.heat-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+.heat-cell {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  display: block;
+  background: rgba(244, 246, 251, 0.08);
+}
+
+.heat-cell.pad {
+  background: transparent;
+}
+
+.heat-cell.l1 {
+  background: rgba(255, 179, 64, 0.3);
+}
+
+.heat-cell.l2 {
+  background: rgba(255, 179, 64, 0.55);
+}
+
+.heat-cell.l3 {
+  background: rgba(255, 179, 64, 0.8);
+}
+
+.heat-cell.l4 {
+  background: var(--accent);
+}
+
+.heat-legend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+/* ---------- biggest ship (screen 4) ---------- */
+
+.repo-card {
+  background: rgba(244, 246, 251, 0.06);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-top: 8px;
+}
+
+.repo-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 10px;
+  margin-bottom: 16px;
+}
+
+.repo-fact b {
+  display: block;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.repo-fact span {
+  font-size: 11.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.repo-link {
+  display: inline-block;
+  color: var(--accent-2);
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 15px;
+  margin-top: 6px;
+}
+
+.repo-link:hover {
+  text-decoration: underline;
+}
+
+/* ---------- receipts wall (screen 5) ---------- */
+
+.receipt-wall {
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  margin-top: 4px;
+  padding-right: 2px;
+}
+
+.receipt-group {
+  font-size: 12px !important;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  margin: 16px 0 8px !important;
+}
+
+.receipt-group:first-child {
+  margin-top: 0 !important;
+}
+
+.receipt {
+  background: rgba(244, 246, 251, 0.05);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+
+.receipt-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.receipt-date {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.receipt-amount {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.receipt-title {
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+a.receipt-title:hover {
+  text-decoration: underline;
+}
+
+/* ---------- drag-drop receipts ---------- */
+
+.story.dropping {
+  outline: 2px dashed var(--accent-2);
+  outline-offset: -10px;
+}
+
+.drop-note {
+  font-size: 12.5px;
+  color: var(--accent-2);
+  margin: 10px 0 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .screen {
     animation: none;
