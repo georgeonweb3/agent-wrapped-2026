@@ -2,9 +2,12 @@ import type { WrappedData } from './types';
 
 /**
  * Bundled sample snapshot: @georgeonweb3's real public GitHub data,
- * fetched 2026-12-07T23:59:24Z via the GitHub API (profile, 545 indexed repos,
- * 293 commits in 2026 counted via list_commits on top 30 repos pushed in 2026;
- * a counted lower bound — the live fetch uses commit search for the true total).
+ * fetched 2026-12-08T13:24:15Z via the GitHub API (profile, 545 indexed repos).
+ * Headline: 1815 commits in 2026 — the true total from GitHub
+ * commit search (total_count for author:georgeonweb3 in 2026), the same
+ * number the live in-browser fetch shows. Heatmap, hours, streak and
+ * top-repo stats derive from 332 sampled commits (heatmap/hours/streak/top-repo from 332 commits sampled via list_commits on the top 30 repos pushed in 2026) and stay
+ * labelled as sampled on screen.
  * Languages here weight each repo's primary language by repo size;
  * the live in-browser fetch sums true /languages bytes instead.
  * Receipts are George's real 2026 receipts (see public/sample-receipts.json).
@@ -15,12 +18,12 @@ export const SAMPLE_DATA: WrappedData = {
   "avatarUrl": "https://avatars.githubusercontent.com/u/139614108?v=4",
   "profileUrl": "https://github.com/georgeonweb3",
   "year": 2026,
-  "fetchedAt": "2026-12-07T23:59:24Z",
+  "fetchedAt": "2026-12-08T13:24:15Z",
   "source": "sample",
   "commitsSampled": true,
   "totals": {
-    "commits": 293,
-    "reposTouched": 10,
+    "commits": 1815,
+    "reposTouched": 27,
     "reposCreated": 540,
     "stars": 3,
     "followers": 0,
@@ -123,11 +126,11 @@ export const SAMPLE_DATA: WrappedData = {
     },
     {
       "date": "2026-12-02",
-      "count": 17
+      "count": 24
     },
     {
       "date": "2026-12-03",
-      "count": 44
+      "count": 76
     },
     {
       "date": "2026-12-04",
@@ -147,28 +150,28 @@ export const SAMPLE_DATA: WrappedData = {
     }
   ],
   "hours": [
-    12,
-    12,
+    14,
+    15,
     8,
     11,
     7,
     8,
+    14,
+    17,
     10,
-    9,
-    9,
-    19,
+    20,
     27,
-    12,
-    11,
-    13,
-    10,
-    10,
-    10,
+    15,
     16,
+    15,
+    14,
+    10,
+    10,
+    18,
     12,
-    16,
-    22,
-    8,
+    17,
+    24,
+    9,
     11,
     10
   ],
