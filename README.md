@@ -48,7 +48,7 @@ applies, the story says so on screen.
 ```bash
 npm install
 npm run dev     # local dev server
-npm test        # unit tests (receipts parser, aggregations, persona engine)
+npm test        # unit tests (receipts parser, aggregations, persona engine, card)
 npm run build   # production build into dist/
 ```
 
