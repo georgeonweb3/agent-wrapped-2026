@@ -1,4 +1,6 @@
 import type { WrappedData } from './types';
+import { computePersona } from './persona';
+import { cardScreen } from './card';
 
 export interface Screen {
   id: string;
@@ -481,10 +483,71 @@ export const receiptsScreen: Screen = {
   },
 };
 
+/** Screen 6 — "Your builder persona" */
+export const personaScreen: Screen = {
+  id: 'persona',
+  render(root, data) {
+    root.append(identityHeader(data));
+    root.append(el('p', 'kicker', 'Your builder persona'));
+    const result = computePersona(data);
+    root.append(el('h2', 'persona-name', result.persona.name));
+    root.append(el('p', 'persona-verdict', result.verdict));
+    root.append(el('p', undefined, result.persona.tagline));
+
+    const evidence = el('div', 'persona-evidence');
+    evidence.append(el('p', 'receipt-group', 'Why this verdict'));
+    for (const line of result.evidence) {
+      evidence.append(el('p', 'evidence-line', line));
+    }
+    root.append(evidence);
+
+    if (result.scores.length > 0) {
+      const board = el('div', 'persona-board');
+      board.append(el('p', 'receipt-group', 'Persona scores'));
+      for (const entry of result.scores.slice(0, 3)) {
+        const row = el('div', 'lang-row');
+        row.append(
+          el('span', 'lang-name', entry.name.replace(/^The /, '')),
+          el('span', 'lang-share', `${entry.score}/100`),
+        );
+        const track = el('div', 'lang-bar');
+        const fill = el('i');
+        fill.style.width = `${Math.max(4, entry.score)}%`;
+        track.append(fill);
+        row.append(track);
+        board.append(row);
+      }
+      root.append(board);
+      root.append(
+        el(
+          'p',
+          'fineprint',
+          `Computed, never random: eight personas scored from commit hours, streaks, language mix, repos created vs touched, and receipts.${result.sampled ? ' Sampled stats are labelled sampled.' : ''}`,
+        ),
+      );
+    } else {
+      root.append(
+        el(
+          'p',
+          'fineprint',
+          'A persona is earned from real activity. Wrap an account with public commits, or import receipts, and this screen delivers a verdict.',
+        ),
+      );
+    }
+  },
+};
+
 /**
- * The story so far. Day 2 ships screens 1–5; the persona screen and
- * the final card append here on Day 3.
+ * The full story: screens 1–6 plus the final card (Day 3).
  */
 export function buildScreens(): Screen[] {
-  return [oneNumberScreen, stackScreen, rhythmScreen, biggestShipScreen, receiptsScreen];
+  return [
+    oneNumberScreen,
+    stackScreen,
+    rhythmScreen,
+    biggestShipScreen,
+    receiptsScreen,
+    personaScreen,
+    cardScreen,
+  ];
 }

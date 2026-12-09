@@ -184,6 +184,23 @@ function renderStory(data: WrappedData, index: number): void {
   zones.append(backZone, nextZone);
   frame.append(zones);
 
+  /* Tap-to-advance: taps on plain story content move through the
+     story (left 30% back, the rest forward). Real controls — links,
+     buttons, inputs, the receipts wall — keep their own clicks, and
+     touch-drag scrolling never fires this (browsers suppress the
+     click after a scroll drag). */
+  frame.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement;
+    if (target.closest('a, button, input, textarea, select, .receipt-wall')) return;
+    const rect = frame.getBoundingClientRect();
+    const x = (event as MouseEvent).clientX - rect.left;
+    if (x < rect.width * 0.3) {
+      if (clamped > 0) renderStory(data, clamped - 1);
+    } else if (clamped < screens.length - 1) {
+      renderStory(data, clamped + 1);
+    }
+  });
+
   const nav = el('div', 'nav-row');
   const back = el('button', 'btn secondary', 'Back');
   back.type = 'button';
