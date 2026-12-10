@@ -331,8 +331,13 @@ export async function fetchWrapped(
     return data;
   } catch (err) {
     const message = err instanceof Error ? err.message : 'network';
+    /* The sample story must survive any dead-network failure, not
+       just HTTP errors: a connection-level rejection surfaces as
+       "Failed to fetch", which previously missed this fallback and
+       dead-ended the one story guaranteed to work offline. A real
+       404 still reports not-found. */
     if (
-      (message === 'rate-limited' || message === 'network' || message.startsWith('github-')) &&
+      message !== 'not-found' &&
       username.toLowerCase() === SAMPLE_DATA.username.toLowerCase()
     ) {
       return SAMPLE_DATA;
