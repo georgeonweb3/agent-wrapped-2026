@@ -468,7 +468,7 @@ export const cardScreen: CardScreen = {
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
-        note.textContent = 'PNG downloaded — 1080×1350, ready to post.';
+        note.textContent = 'PNG downloaded — 1080×1350.';
       }, 'image/png');
     });
     const row = el('div', 'card-actions-row');
@@ -477,7 +477,7 @@ export const cardScreen: CardScreen = {
     copyShare.addEventListener('click', () => {
       void copyText(shareText).then((ok) => {
         note.textContent = ok
-          ? 'Share text copied — persona, stats and your link.'
+          ? 'Share text copied.'
           : 'Copy failed — long-press the card text instead.';
       });
     });
@@ -486,7 +486,7 @@ export const cardScreen: CardScreen = {
     copyLink.addEventListener('click', () => {
       void copyText(shareUrl).then((ok) => {
         note.textContent = ok
-          ? 'Link copied — it regenerates this story live.'
+          ? 'Link copied — regenerates live.'
           : `Your link: ${shareUrl}`;
       });
     });
