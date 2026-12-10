@@ -86,6 +86,44 @@ describe('parseReceipts CSV', () => {
   });
 });
 
+describe('parseReceipts import edge cases (Day 4 polish)', () => {
+  it('accepts a CSV with a spreadsheet BOM', () => {
+    const { receipts, warnings } = parseReceipts(
+      '\uFEFFdate,title,type\n2026-03-01,BOM win,ship',
+      'receipts.csv',
+    );
+    expect(warnings).toEqual([]);
+    expect(receipts.map((r) => r.title)).toEqual(['BOM win']);
+  });
+
+  it('keeps bare numeric amounts from JSON', () => {
+    const { receipts } = parseReceipts(
+      JSON.stringify([{ date: '2026-03-01', title: 'Paid', amount: 50 }]),
+      'receipts.json',
+    );
+    expect(receipts[0].amount).toBe('50');
+  });
+
+  it('accepts url/value header aliases in CSV', () => {
+    const { receipts } = parseReceipts(
+      'date,title,value,url\n2026-03-01,Aliased,$5,https://example.com/proof',
+      'receipts.csv',
+    );
+    expect(receipts[0].amount).toBe('$5');
+    expect(receipts[0].link).toBe('https://example.com/proof');
+  });
+
+  it('caps a huge import at 500 receipts and says so', () => {
+    const rows = Array.from({ length: 600 }, (_, i) => ({
+      date: '2026-01-01',
+      title: `Win ${i}`,
+    }));
+    const { receipts, warnings } = parseReceipts(JSON.stringify(rows), 'big.json');
+    expect(receipts).toHaveLength(500);
+    expect(warnings.some((w) => w.includes('500'))).toBe(true);
+  });
+});
+
 describe('sortReceipts', () => {
   it('orders by date, then title', () => {
     const sorted = sortReceipts([

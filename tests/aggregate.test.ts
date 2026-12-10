@@ -112,4 +112,10 @@ describe('pickTopRepo', () => {
   it('returns null with no repos', () => {
     expect(pickTopRepo([], [], 2026)).toBeNull();
   });
+
+  it('returns null when no owned repo has sampled commits (no 0-commit spotlight)', () => {
+    const repos = [repo({ name: 'starred', full_name: 'me/starred', stargazers_count: 900 })];
+    const samples = [sample('2026-03-01T00:00:00Z', 'someone-else/project')];
+    expect(pickTopRepo(repos, samples, 2026)).toBeNull();
+  });
 });

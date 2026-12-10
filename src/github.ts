@@ -143,6 +143,10 @@ export function pickTopRepo(
         Number(b.touchedThisYear) - Number(a.touchedThisYear),
     );
   const top = scored[0];
+  /* No sampled commits in any owned repo means there is no honest
+     "biggest ship" to spotlight — a 0-commit repo picked by stars
+     would read as broken. The screen shows its empty state instead. */
+  if (top.commits === 0) return null;
   return {
     name: top.repo.name,
     fullName: top.repo.full_name,
@@ -171,10 +175,19 @@ async function fetchRepos(username: string): Promise<GhRepo[]> {
   const repos: GhRepo[] = [];
   // Paginate to the end (cap 10 pages = 1,000 repos) so created/star totals
   // stay true for prolific accounts; typical accounts finish in one page.
+  // A failure on a later page (rate limit mid-list) keeps what already
+  // landed instead of sinking the whole story; page 1 still throws so
+  // not-found / rate-limited keep their meaning.
   for (let page = 1; page <= 10; page++) {
-    const batch = await gh<GhRepo[]>(
-      `/users/${encodeURIComponent(username)}/repos?per_page=100&type=owner&sort=pushed&page=${page}`,
-    );
+    let batch: GhRepo[];
+    try {
+      batch = await gh<GhRepo[]>(
+        `/users/${encodeURIComponent(username)}/repos?per_page=100&type=owner&sort=pushed&page=${page}`,
+      );
+    } catch (err) {
+      if (page === 1) throw err;
+      break;
+    }
     repos.push(...batch);
     if (batch.length < 100) break;
   }
@@ -191,9 +204,18 @@ async function fetchCommits(
   const samples: CommitSample[] = [];
   let total = 0;
   for (let page = 1; page <= MAX_COMMIT_PAGES; page++) {
-    const data = await gh<GhCommitSearch>(
-      `/search/commits?q=${q}&sort=author-date&order=desc&per_page=100&page=${page}`,
-    );
+    let data: GhCommitSearch;
+    try {
+      data = await gh<GhCommitSearch>(
+        `/search/commits?q=${q}&sort=author-date&order=desc&per_page=100&page=${page}`,
+      );
+    } catch (err) {
+      /* Same rule as repos: keep the pages already sampled (the story
+         labels them sampled) rather than dead-ending on a late
+         rate-limit; a first-page failure still throws. */
+      if (page === 1) throw err;
+      break;
+    }
     total = data.total_count;
     for (const item of data.items) {
       samples.push({

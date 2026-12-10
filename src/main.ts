@@ -11,6 +11,16 @@ let importedReceipts: Receipt[] = [];
 let importNote = '';
 let currentData: WrappedData | null = null;
 let currentIndex = 0;
+/** Bumped whenever a story start is superseded or cancelled, so a late
+ *  fetch result can never overwrite a newer screen. */
+let startToken = 0;
+
+/** GitHub usernames: 1-39 chars, alphanumerics and single hyphens. */
+const USERNAME_RE = /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/;
+
+function cleanUsername(raw: string): string {
+  return raw.trim().replace(/^@/, '');
+}
 
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -40,6 +50,15 @@ function storyFrame(segmentCount: number, activeIndex: number): {
 }
 
 function renderIntro(errorMessage = ''): void {
+  startToken++;
+  currentData = null;
+  /* A stale ?u= would reload the old story on refresh after
+     "Wrap another year" — clear it so the intro is the intro. */
+  const url = new URL(window.location.href);
+  if (url.searchParams.has('u')) {
+    url.searchParams.delete('u');
+    window.history.replaceState(null, '', url);
+  }
   app.replaceChildren();
   const { frame, body } = storyFrame(1, 0);
   body.append(el('p', 'kicker', 'Agent Wrapped 2026'));
@@ -66,8 +85,15 @@ function renderIntro(errorMessage = ''): void {
   form.append(label, input, go);
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    const username = input.value.trim();
-    if (username) void startStory(username);
+    const username = cleanUsername(input.value);
+    if (!username) return;
+    if (!USERNAME_RE.test(username)) {
+      renderIntro(
+        `"${username}" cannot be a GitHub username — they use letters, numbers and hyphens only, up to 39 characters. Check the spelling and try again.`,
+      );
+      return;
+    }
+    void startStory(username);
   });
   body.append(form);
 
@@ -104,11 +130,29 @@ function renderIntro(errorMessage = ''): void {
   frame.append(body);
   wireDrop(frame);
   app.append(frame);
-  input.focus();
+  /* Autofocus only where a keyboard is expected — on phones it would
+     pop the keyboard over the story before the voter reads anything. */
+  if (window.matchMedia('(pointer: fine)').matches) input.focus();
 }
 
+const MAX_RECEIPTS_BYTES = 5 * 1024 * 1024;
+
 async function applyReceiptFile(file: File): Promise<void> {
-  const text = await file.text();
+  if (file.size > MAX_RECEIPTS_BYTES) {
+    importNote = `${file.name} is larger than 5 MB — a receipts file should be a small JSON or CSV list. Nothing was imported.`;
+    if (currentData) renderStory(currentData, currentIndex);
+    else renderIntro();
+    return;
+  }
+  let text: string;
+  try {
+    text = await file.text();
+  } catch {
+    importNote = `Could not read ${file.name}. Try picking the file again.`;
+    if (currentData) renderStory(currentData, currentIndex);
+    else renderIntro();
+    return;
+  }
   const result = parseReceipts(text, file.name);
   importedReceipts = result.receipts;
   importNote =
@@ -125,6 +169,8 @@ async function applyReceiptFile(file: File): Promise<void> {
 
 async function handleReceiptFile(fileInput: HTMLInputElement): Promise<void> {
   const file = fileInput.files?.[0];
+  /* Reset so picking the same file again still fires a change event. */
+  fileInput.value = '';
   if (!file) return;
   await applyReceiptFile(file);
 }
@@ -148,18 +194,24 @@ function renderLoading(username: string): void {
   app.replaceChildren();
   const { frame, body } = storyFrame(1, 0);
   body.append(el('p', 'kicker', 'Agent Wrapped 2026'));
-  body.append(el('h2', undefined, `Wrapping @${username.replace(/^@/, '')}…`));
+  body.append(el('h2', undefined, `Wrapping @${cleanUsername(username)}…`));
   const status = el('p');
   status.append(el('span', 'loading-dot'), document.createTextNode('Fetching a year of public GitHub data.'));
   body.append(status);
   body.append(
     el('p', 'fineprint', 'Profile, repos, languages and 2026 commits — straight from the GitHub API to your browser.'),
   );
+  const nav = el('div', 'nav-row');
+  const cancel = el('button', 'btn secondary', 'Cancel');
+  cancel.type = 'button';
+  cancel.addEventListener('click', () => renderIntro());
+  nav.append(cancel);
+  body.append(nav);
   frame.append(body);
   app.append(frame);
 }
 
-function renderStory(data: WrappedData, index: number): void {
+function renderStory(data: WrappedData, index: number, focusNext = false): void {
   currentData = data;
   const screens = buildScreens();
   const clamped = Math.max(0, Math.min(index, screens.length - 1));
@@ -167,22 +219,6 @@ function renderStory(data: WrappedData, index: number): void {
   app.replaceChildren();
   const { frame, body } = storyFrame(screens.length, clamped);
   screens[clamped].render(body, data);
-
-  const zones = el('div', 'tap-zones');
-  const backZone = el('button');
-  backZone.type = 'button';
-  backZone.setAttribute('aria-label', 'Previous screen');
-  backZone.addEventListener('click', () => {
-    if (clamped > 0) renderStory(data, clamped - 1);
-  });
-  const nextZone = el('button');
-  nextZone.type = 'button';
-  nextZone.setAttribute('aria-label', 'Next screen');
-  nextZone.addEventListener('click', () => {
-    if (clamped < screens.length - 1) renderStory(data, clamped + 1);
-  });
-  zones.append(backZone, nextZone);
-  frame.append(zones);
 
   /* Tap-to-advance: taps on plain story content move through the
      story (left 30% back, the rest forward). Real controls — links,
@@ -218,26 +254,35 @@ function renderStory(data: WrappedData, index: number): void {
   if (importNote) frame.append(el('p', 'drop-note', importNote));
   wireDrop(frame);
   app.append(frame);
-
-  const onKey = (event: KeyboardEvent) => {
-    if (event.key === 'ArrowRight' && clamped < screens.length - 1) {
-      cleanup();
-      renderStory(data, clamped + 1);
-    } else if (event.key === 'ArrowLeft' && clamped > 0) {
-      cleanup();
-      renderStory(data, clamped - 1);
-    }
-  };
-  const cleanup = () => window.removeEventListener('keydown', onKey);
-  window.addEventListener('keydown', onKey);
-  next.addEventListener('click', cleanup);
-  back.addEventListener('click', cleanup);
+  /* Keyboard navigators keep their place: focus follows the Next
+     button so Enter/Space and the arrow keys both keep working.
+     Pointer users are left alone (no focus ring after a tap). */
+  if (focusNext) next.focus({ preventScroll: true });
 }
 
+/* One global arrow-key handler for the story's whole lifetime. The
+   previous per-render listeners leaked whenever navigation happened
+   by tap, stacking stale handlers that jumped multiple screens. */
+window.addEventListener('keydown', (event) => {
+  if (!currentData || event.metaKey || event.ctrlKey || event.altKey) return;
+  const target = event.target as HTMLElement | null;
+  if (target?.closest('input, textarea, select, [contenteditable]')) return;
+  const screens = buildScreens();
+  if (event.key === 'ArrowRight' && currentIndex < screens.length - 1) {
+    event.preventDefault();
+    renderStory(currentData, currentIndex + 1, true);
+  } else if (event.key === 'ArrowLeft' && currentIndex > 0) {
+    event.preventDefault();
+    renderStory(currentData, currentIndex - 1, true);
+  }
+});
+
 async function startStory(username: string): Promise<void> {
+  const token = ++startToken;
   renderLoading(username);
   try {
     const data = await fetchWrapped(username);
+    if (token !== startToken) return; // cancelled or superseded
     const withReceipts: WrappedData =
       importedReceipts.length > 0 ? { ...data, receipts: importedReceipts } : data;
     const url = new URL(window.location.href);
@@ -245,9 +290,10 @@ async function startStory(username: string): Promise<void> {
     window.history.replaceState(null, '', url);
     renderStory(withReceipts, 0);
   } catch (err) {
+    if (token !== startToken) return;
     const message =
       err instanceof WrappedFetchError && err.code === 'not-found'
-        ? `GitHub has no public account called "${username.replace(/^@/, '')}". Check the spelling and try again.`
+        ? `GitHub has no public account called "${cleanUsername(username)}". Check the spelling and try again.`
         : err instanceof WrappedFetchError && err.code === 'rate-limited'
           ? 'The GitHub API is rate-limiting this network right now (60 requests/hour without a key). Wait a few minutes, or open the sample story — it runs on a bundled real snapshot.'
           : 'The live fetch could not reach GitHub. Check your connection and try again, or open the sample story.';

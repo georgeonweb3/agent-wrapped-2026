@@ -60,10 +60,15 @@ export function buildShareText(
   persona: PersonaResult,
   shareUrl: string,
 ): string {
+  /* Mirror cardStats: never headline a zero the card itself hides. */
   const parts = [
     `${data.totals.commits.toLocaleString('en-US')} commits`,
-    `${data.totals.reposCreated.toLocaleString('en-US')} repos created`,
-    `${data.streak.longest}-day streak`,
+    data.totals.reposCreated > 0
+      ? `${data.totals.reposCreated.toLocaleString('en-US')} repos created`
+      : `${data.totals.reposTouched} repos touched`,
+    data.streak.longest > 0
+      ? `${data.streak.longest}-day streak`
+      : `${data.streak.activeDays} active days`,
   ];
   if (data.receipts.length > 0) parts.push(`${data.receipts.length} receipts`);
   else if (data.languages.length > 0) {
@@ -217,8 +222,19 @@ export function drawCard(
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = INK;
-  ctx.font = `800 46px ${FONT}`;
-  ctx.fillText(data.displayName ?? data.username, pad + avatarR * 2 + 28, avatarCy - 6);
+  /* Shrink a long display name to fit beside the avatar instead of
+     running off the card edge. */
+  const nameText = data.displayName ?? data.username;
+  const nameMaxW = W - (pad + avatarR * 2 + 28) - pad;
+  let nameSize = 46;
+  ctx.font = `800 ${nameSize}px ${FONT}`;
+  while (ctx.measureText(nameText).width > nameMaxW && nameSize > 28) {
+    nameSize -= 2;
+    ctx.font = `800 ${nameSize}px ${FONT}`;
+  }
+  const shownName =
+    ctx.measureText(nameText).width > nameMaxW ? `${nameText.slice(0, 24)}…` : nameText;
+  ctx.fillText(shownName, pad + avatarR * 2 + 28, avatarCy - 6);
   ctx.fillStyle = MUTED;
   ctx.font = `500 34px ${FONT}`;
   ctx.fillText(`@${data.username} · ${data.year}`, pad + avatarR * 2 + 28, avatarCy + 42);
@@ -228,8 +244,11 @@ export function drawCard(
      footer rule at H-158, heat strip above it, stats above that,
      persona block flowing down from the identity row. */
   const footerRuleY = CARD_HEIGHT - 158;
-  const stripCell = 15;
+  /* Size strip cells from the actual week count so the last column
+     lands exactly on the right padding (53 fixed 15px cells overran). */
+  const stripWeeks = heatStripLevels(data).length;
   const stripGap = 3;
+  const stripCell = Math.floor((innerW - (stripWeeks - 1) * stripGap) / stripWeeks);
   const stripH = 7 * (stripCell + stripGap) - stripGap;
   const stripTop = footerRuleY - 40 - stripH;
   const heatLabelY = stripTop - 24;
@@ -280,10 +299,17 @@ export function drawCard(
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.fillStyle = INK;
-    ctx.font = `800 62px ${FONT}`;
+    /* Shrink to fit (e.g. "Jupyter Notebook") instead of slicing
+       mid-word; only ellipsize if even the floor size overflows. */
+    let valueSize = 62;
+    ctx.font = `800 ${valueSize}px ${FONT}`;
+    while (ctx.measureText(stat.value).width > cellW - 48 && valueSize > 30) {
+      valueSize -= 4;
+      ctx.font = `800 ${valueSize}px ${FONT}`;
+    }
     const value =
       ctx.measureText(stat.value).width > cellW - 48
-        ? stat.value.slice(0, 14)
+        ? `${stat.value.slice(0, 13)}…`
         : stat.value;
     ctx.fillText(value, cx + 28, cy + 74);
     ctx.fillStyle = MUTED;

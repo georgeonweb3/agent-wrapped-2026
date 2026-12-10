@@ -8,6 +8,10 @@ Built for **Hackyard Yard #8 — "Wrapped"** (build window Mon Dec 7 → Fri
 Dec 11, 2026). This repo was created after the 18:00 UTC kickoff and every
 line of code was written inside the window.
 
+**Live preview:** https://georgeonweb3.github.io/agent-wrapped-2026/ —
+type your GitHub username, or open `?u=<username>` to regenerate anyone's
+story live.
+
 ## What it runs on (real data only)
 
 - **Live GitHub data.** Type any GitHub username and the app fetches that

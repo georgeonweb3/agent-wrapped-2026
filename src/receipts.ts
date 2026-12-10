@@ -18,6 +18,24 @@ function clean(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
 }
 
+/** Amounts arrive as strings ("$5.00") or bare numbers (50) — keep both. */
+function cleanAmount(value: unknown): string {
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  return clean(value);
+}
+
+/** The wall renders every receipt; cap the import so a huge file
+ *  cannot freeze the story. Extra rows are reported, never silent. */
+const MAX_RECEIPTS = 500;
+
+function capReceipts(receipts: Receipt[], warnings: string[]): Receipt[] {
+  if (receipts.length <= MAX_RECEIPTS) return receipts;
+  warnings.push(
+    `Kept the first ${MAX_RECEIPTS} receipts of ${receipts.length} — split the file to show the rest.`,
+  );
+  return receipts.slice(0, MAX_RECEIPTS);
+}
+
 function toReceipt(raw: Record<string, unknown>, index: number, warnings: string[]): Receipt | null {
   const date = clean(raw.date);
   const title = clean(raw.title);
@@ -34,7 +52,7 @@ function toReceipt(raw: Record<string, unknown>, index: number, warnings: string
     title,
     type: clean(raw.type) || 'receipt',
   };
-  const amount = clean(raw.amount);
+  const amount = cleanAmount(raw.amount);
   if (amount) receipt.amount = amount;
   const link = clean(raw.link);
   if (link) {
@@ -75,7 +93,7 @@ function parseJson(text: string): ParseResult {
       warnings.push(`Row ${i + 1}: skipped, not an object.`);
     }
   });
-  return { receipts: sortReceipts(receipts), warnings };
+  return { receipts: capReceipts(sortReceipts(receipts), warnings), warnings };
 }
 
 /** Minimal CSV reader: header row required; supports quoted fields with commas. */
@@ -123,6 +141,9 @@ function parseCsv(text: string): ParseResult {
       warnings: ['CSV header must include at least "date" and "title" columns.'],
     };
   }
+  /* Common header aliases from spreadsheet exports. */
+  const amountCol = col('amount') >= 0 ? col('amount') : col('value');
+  const linkCol = col('link') >= 0 ? col('link') : col('url');
   const receipts: Receipt[] = [];
   for (let i = 1; i < lines.length; i++) {
     const cells = splitCsvLine(lines[i]);
@@ -130,13 +151,13 @@ function parseCsv(text: string): ParseResult {
       date: cells[col('date')] ?? '',
       title: cells[col('title')] ?? '',
       type: col('type') >= 0 ? cells[col('type')] : '',
-      amount: col('amount') >= 0 ? cells[col('amount')] : '',
-      link: col('link') >= 0 ? cells[col('link')] : '',
+      amount: amountCol >= 0 ? cells[amountCol] : '',
+      link: linkCol >= 0 ? cells[linkCol] : '',
     };
     const r = toReceipt(raw, i - 1, warnings);
     if (r) receipts.push(r);
   }
-  return { receipts: sortReceipts(receipts), warnings };
+  return { receipts: capReceipts(sortReceipts(receipts), warnings), warnings };
 }
 
 export function sortReceipts(receipts: Receipt[]): Receipt[] {
@@ -149,9 +170,12 @@ export function sortReceipts(receipts: Receipt[]): Receipt[] {
  * Everything runs locally; the file never leaves the browser.
  */
 export function parseReceipts(text: string, filename = ''): ParseResult {
+  /* Spreadsheet exports often carry a BOM; without stripping it the
+     first CSV header reads as "\uFEFFdate" and the file is rejected. */
+  const cleanText = text.replace(/^\uFEFF/, '');
   const lower = filename.toLowerCase();
-  if (lower.endsWith('.csv')) return parseCsv(text);
-  if (lower.endsWith('.json')) return parseJson(text);
-  const trimmed = text.trimStart();
-  return trimmed.startsWith('{') || trimmed.startsWith('[') ? parseJson(text) : parseCsv(text);
+  if (lower.endsWith('.csv')) return parseCsv(cleanText);
+  if (lower.endsWith('.json')) return parseJson(cleanText);
+  const trimmed = cleanText.trimStart();
+  return trimmed.startsWith('{') || trimmed.startsWith('[') ? parseJson(cleanText) : parseCsv(cleanText);
 }

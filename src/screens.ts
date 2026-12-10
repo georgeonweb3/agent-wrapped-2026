@@ -367,7 +367,9 @@ export const biggestShipScreen: Screen = {
         el(
           'p',
           undefined,
-          'This account has no public repo with commits in the wrapped year, so there is no biggest ship to spotlight. The receipts screen still tells the story.',
+          data.commitsSampled
+            ? 'None of the sampled commits landed in a public repo this account owns, so there is no biggest ship to spotlight yet. The receipts screen still tells the story.'
+            : 'This account has no public repo with commits in the wrapped year, so there is no biggest ship to spotlight. The receipts screen still tells the story.',
         ),
       );
       return;
@@ -504,6 +506,7 @@ export const personaScreen: Screen = {
     if (result.scores.length > 0) {
       const board = el('div', 'persona-board');
       board.append(el('p', 'receipt-group', 'Persona scores'));
+      const fills: Array<{ fill: HTMLElement; score: number }> = [];
       for (const entry of result.scores.slice(0, 3)) {
         const row = el('div', 'lang-row');
         row.append(
@@ -512,12 +515,19 @@ export const personaScreen: Screen = {
         );
         const track = el('div', 'lang-bar');
         const fill = el('i');
-        fill.style.width = `${Math.max(4, entry.score)}%`;
         track.append(fill);
         row.append(track);
         board.append(row);
+        fills.push({ fill, score: entry.score });
       }
       root.append(board);
+      /* Same grow-in as the stack bars (CSS transition; instant
+         under prefers-reduced-motion). */
+      requestAnimationFrame(() => {
+        for (const { fill, score } of fills) {
+          fill.style.width = `${Math.max(4, score)}%`;
+        }
+      });
       root.append(
         el(
           'p',

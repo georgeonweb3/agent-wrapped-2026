@@ -49,6 +49,20 @@ describe('shareUrlFor + buildShareText', () => {
     );
   });
 
+  it('share text never headlines a zero the card hides', () => {
+    const data = {
+      ...SAMPLE_DATA,
+      totals: { ...SAMPLE_DATA.totals, reposCreated: 0, reposTouched: 7 },
+      streak: { longest: 0, activeDays: 3 },
+      receipts: [],
+    };
+    const text = buildShareText(data, computePersona(data), 'https://example.com/');
+    expect(text).toContain('7 repos touched');
+    expect(text).toContain('3 active days');
+    expect(text).not.toContain('0 repos created');
+    expect(text).not.toContain('0-day streak');
+  });
+
   it('share text carries persona, headline stats and the link', () => {
     const persona = computePersona(SAMPLE_DATA);
     const url = shareUrlFor(SAMPLE_DATA.username, 'https://example.com/wrapped/');

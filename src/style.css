@@ -40,8 +40,12 @@ body {
 
 .story {
   width: min(430px, 100%);
-  aspect-ratio: 9 / 16;
-  max-height: min(760px, calc(100dvh - 40px));
+  /* Height follows the viewport, not a fixed 9:16 ratio: at 390px
+     wide the ratio gave a 636px frame that clipped the intro text,
+     the rhythm fineprint and — worst — the card's Download button
+     below the fold. 780px on tall phones keeps every screen's
+     controls visible; short viewports scroll inside .screen. */
+  height: min(780px, calc(100dvh - 40px));
   background:
     radial-gradient(120% 90% at 85% -10%, rgba(255, 179, 64, 0.22), transparent 55%),
     radial-gradient(120% 90% at -10% 110%, rgba(94, 234, 212, 0.18), transparent 55%),
@@ -263,21 +267,12 @@ button {
   cursor: default;
 }
 
-.tap-zones {
-  position: absolute;
-  inset: 64px 0 86px;
-  display: flex;
-  z-index: 2;
-  pointer-events: none;
-}
-
-.tap-zones button {
-  flex: 1;
-  background: transparent;
-}
-
-.tap-zones button:first-child {
-  flex: 0 0 30%;
+/* Keyboard focus is always visible; pointer focus stays clean. */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* ---------- intro / forms ---------- */
@@ -390,11 +385,13 @@ button {
 
 /* ---------- heatmap (screen 3) ---------- */
 
+/* The whole year fits the card width on any phone: 53 flexible week
+   columns instead of fixed 9px cells that forced a horizontal
+   scroll and hid December off-screen. */
 .heatmap {
   display: flex;
   gap: 2px;
   margin: 8px 0 8px;
-  overflow-x: auto;
   padding-bottom: 4px;
 }
 
@@ -402,15 +399,23 @@ button {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  flex: 0 0 auto;
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .heat-cell {
-  width: 9px;
-  height: 9px;
+  width: 100%;
+  aspect-ratio: 1;
   border-radius: 2px;
   display: block;
   background: rgba(244, 246, 251, 0.08);
+}
+
+.heat-legend .heat-cell {
+  width: 9px;
+  height: 9px;
+  aspect-ratio: auto;
+  flex: none;
 }
 
 .heat-cell.pad {
@@ -493,6 +498,17 @@ button {
   min-height: 0;
   margin-top: 4px;
   padding-right: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(244, 246, 251, 0.25) transparent;
+}
+
+.receipt-wall::-webkit-scrollbar {
+  width: 6px;
+}
+
+.receipt-wall::-webkit-scrollbar-thumb {
+  background: rgba(244, 246, 251, 0.25);
+  border-radius: 99px;
 }
 
 .receipt-group {
@@ -620,7 +636,9 @@ a.receipt-title:hover {
 }
 
 .card-canvas {
-  width: min(252px, 100%);
+  /* Sized so the verdict, card and all three action buttons fit the
+     frame without scrolling on a phone. */
+  width: min(216px, 100%);
   height: auto;
   aspect-ratio: 4 / 5;
   border-radius: 16px;
