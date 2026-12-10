@@ -16,10 +16,10 @@ import type { WrappedData } from '../src/types';
 describe('cardStats', () => {
   it("picks George's top 4 from the real sample", () => {
     expect(cardStats(SAMPLE_DATA)).toEqual([
-      { value: '1,815', label: 'commits shipped' },
-      { value: '540', label: 'repos created' },
-      { value: '14d', label: 'longest streak' },
-      { value: '10', label: 'receipts' },
+      { value: '1,924', label: 'commits shipped' },
+      { value: '608', label: 'repos created' },
+      { value: '17d', label: 'longest streak' },
+      { value: '13', label: 'receipts' },
     ]);
   });
 
@@ -31,10 +31,10 @@ describe('cardStats', () => {
       receipts: [],
     };
     expect(cardStats(data)).toEqual([
-      { value: '1,815', label: 'commits shipped' },
+      { value: '1,924', label: 'commits shipped' },
       { value: '7', label: 'repos touched' },
       { value: '9', label: 'active days' },
-      { value: 'JavaScript', label: '36% of code' },
+      { value: 'JavaScript', label: '53% of code' },
     ]);
   });
 });
@@ -67,11 +67,11 @@ describe('shareUrlFor + buildShareText', () => {
     const persona = computePersona(SAMPLE_DATA);
     const url = shareUrlFor(SAMPLE_DATA.username, 'https://example.com/wrapped/');
     const text = buildShareText(SAMPLE_DATA, persona, url);
-    expect(text).toContain('The Polyglot Explorer');
-    expect(text).toContain('1,815 commits');
-    expect(text).toContain('540 repos created');
-    expect(text).toContain('14-day streak');
-    expect(text).toContain('10 receipts');
+    expect(text).toContain('The Burst Shipper');
+    expect(text).toContain('1,924 commits');
+    expect(text).toContain('608 repos created');
+    expect(text).toContain('17-day streak');
+    expect(text).toContain('13 receipts');
     expect(text.endsWith(url)).toBe(true);
   });
 });
@@ -137,9 +137,9 @@ describe('drawCard', () => {
     expect(CARD_WIDTH).toBe(1080);
     expect(CARD_HEIGHT).toBe(1350);
     const joined = texts.join(' | ');
-    expect(joined).toContain('The Polyglot Explorer');
-    expect(joined).toContain('1,815');
-    expect(joined).toContain('540');
+    expect(joined).toContain('The Burst Shipper');
+    expect(joined).toContain('1,924');
+    expect(joined).toContain('608');
     expect(joined).toContain('@georgeonweb3 · 2026');
     expect(joined).toContain('Agent Wrapped 2026');
     expect(joined).toContain('YOUR YEAR IN SQUARES');

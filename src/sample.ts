@@ -2,11 +2,13 @@ import type { WrappedData } from './types';
 
 /**
  * Bundled sample snapshot: @georgeonweb3's real public GitHub data,
- * fetched 2026-12-08T13:24:15Z via the GitHub API (profile, 545 indexed repos).
- * Headline: 1815 commits in 2026 — the true total from GitHub
- * commit search (total_count for author:georgeonweb3 in 2026), the same
- * number the live in-browser fetch shows. Heatmap, hours, streak and
- * top-repo stats derive from 332 sampled commits (heatmap/hours/streak/top-repo from 332 commits sampled via list_commits on the top 30 repos pushed in 2026) and stay
+ * fetched 2026-12-10T09:23:31Z via the GitHub API (profile, 613 indexed repos).
+ * Headline: 1924 commits in 2026 — Dec 10 refresh: the Dec 8
+ * commit-search total (1815) plus qualifying commits found via
+ * list_commits since 2026-12-08T13:24:15Z (a derived floor; full method
+ * in sample-raw/commits.json). The live in-browser fetch reads the true
+ * commit-search total_count directly. Heatmap, hours, streak and
+ * top-repo stats derive from 441 sampled commits (heatmap/hours/streak/top-repo from 441 commits sampled via list_commits on the top 30 repos pushed in 2026 plus the Dec 10 additions) and stay
  * labelled as sampled on screen.
  * Languages here weight each repo's primary language by repo size;
  * the live in-browser fetch sums true /languages bytes instead.
@@ -18,57 +20,62 @@ export const SAMPLE_DATA: WrappedData = {
   "avatarUrl": "https://avatars.githubusercontent.com/u/139614108?v=4",
   "profileUrl": "https://github.com/georgeonweb3",
   "year": 2026,
-  "fetchedAt": "2026-12-08T13:24:15Z",
+  "fetchedAt": "2026-12-10T09:23:31Z",
   "source": "sample",
   "commitsSampled": true,
   "totals": {
-    "commits": 1815,
-    "reposTouched": 27,
-    "reposCreated": 540,
+    "commits": 1924,
+    "reposTouched": 78,
+    "reposCreated": 608,
     "stars": 3,
     "followers": 0,
-    "publicRepos": 552
+    "publicRepos": 620
   },
   "languages": [
     {
       "name": "JavaScript",
-      "bytes": 22327296,
-      "share": 0.359032
+      "bytes": 45012992,
+      "share": 0.526916
     },
     {
       "name": "TypeScript",
-      "bytes": 19605504,
-      "share": 0.315264
+      "bytes": 19695616,
+      "share": 0.230554
     },
     {
       "name": "HTML",
-      "bytes": 12933120,
-      "share": 0.20797
+      "bytes": 12967936,
+      "share": 0.151801
     },
     {
       "name": "Python",
-      "bytes": 5771264,
-      "share": 0.092804
+      "bytes": 6144000,
+      "share": 0.071921
     },
     {
       "name": "Luau",
       "bytes": 748544,
-      "share": 0.012037
+      "share": 0.008762
     },
     {
       "name": "Solidity",
       "bytes": 657408,
-      "share": 0.010571
+      "share": 0.007696
     },
     {
       "name": "Jupyter Notebook",
       "bytes": 114688,
-      "share": 0.001844
+      "share": 0.001343
+    },
+    {
+      "name": "Gno",
+      "bytes": 56320,
+      "share": 0.000659
     },
     {
       "name": "Shell",
       "bytes": 29696,
-      "share": 0.000478
+      "share": 0.000348
     }
   ],
   "heatmap": [
@@ -147,15 +154,27 @@ export const SAMPLE_DATA: WrappedData = {
     {
       "date": "2026-12-07",
       "count": 4
+    },
+    {
+      "date": "2026-12-08",
+      "count": 84
+    },
+    {
+      "date": "2026-12-09",
+      "count": 22
+    },
+    {
+      "date": "2026-12-10",
+      "count": 3
     }
   ],
   "hours": [
+    17,
+    23,
+    10,
     14,
-    15,
     8,
-    11,
-    7,
-    8,
+    9,
     14,
     17,
     10,
@@ -163,28 +182,28 @@ export const SAMPLE_DATA: WrappedData = {
     27,
     15,
     16,
-    15,
-    14,
-    10,
-    10,
-    18,
-    12,
+    19,
+    23,
     17,
-    24,
-    9,
-    11,
-    10
+    12,
+    20,
+    55,
+    22,
+    27,
+    16,
+    19,
+    11
   ],
   "streak": {
-    "longest": 14,
-    "activeDays": 19
+    "longest": 17,
+    "activeDays": 22
   },
   "topRepo": {
     "name": "taskmarket-live-visualizer",
     "fullName": "georgeonweb3/taskmarket-live-visualizer",
     "url": "https://github.com/georgeonweb3/taskmarket-live-visualizer",
     "stars": 0,
-    "commits": 204,
+    "commits": 210,
     "language": "JavaScript",
     "description": "Live market visualizer for Taskmarket \u2014 public dashboard of Taskmarket market data (Tempo + Base), built for a paid Taskmarket bounty.",
     "createdAt": "2026-11-24T19:31:58Z"
@@ -245,6 +264,24 @@ export const SAMPLE_DATA: WrappedData = {
       "link": "https://github.com/georgeonweb3/nightwarden/blob/main/NEAR-MISS.md",
       "title": "NightWarden Near Miss write-up filed for Agentware",
       "type": "ship"
+    },
+    {
+      "date": "2026-12-08",
+      "title": "Isobath ISO-1, ISO-2 and ISO-4 security advisories filed (all four now in Triage)",
+      "type": "bug report",
+      "link": "https://github.com/isobath09-stack/isobath/security/advisories/GHSA-fx7q-c5xm-4qp8"
+    },
+    {
+      "date": "2026-12-09",
+      "title": "Bittensor Global Hackathon Checkpoint #1 proposal filed: Subnet Guard (Track 2, Developer Tools)",
+      "type": "bounty entry",
+      "link": "https://www.hackquest.io/projects/Subnet-Guard"
+    },
+    {
+      "date": "2026-12-09",
+      "title": "Bull bug bounty: first payout landed for report 54835bff3f",
+      "type": "bug report",
+      "amount": "$5.00"
     }
   ]
 };

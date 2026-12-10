@@ -269,11 +269,11 @@ describe('computePersona — edge cases', () => {
 
   it("George's real sample earns a persona on GitHub evidence, labelled sampled", () => {
     const result = computePersona(SAMPLE_DATA);
-    expect(result.persona.id).toBe('polyglot-explorer');
+    expect(result.persona.id).toBe('burst-shipper');
     expect(result.sampled).toBe(true);
-    expect(result.metrics.reposCreated).toBe(540);
-    expect(result.metrics.languageCount).toBe(8);
-    expect(result.evidence.join(' ')).toContain('540 repos created');
+    expect(result.metrics.reposCreated).toBe(608);
+    expect(result.metrics.languageCount).toBe(9);
+    expect(result.evidence.join(' ')).toContain('44% of your sampled commits');
     // Night share is below the uniform baseline in the real sample, so
     // the night persona must not win on vibes.
     expect(result.scores.find((s) => s.id === 'night-shift-shipper')?.score).toBe(0);
